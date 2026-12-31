@@ -13,7 +13,7 @@ All notable changes to this project are documented here. The format follows
   `{name, content (base64), type}`.
 
 ### Changed
-- New logo: the Infomaniak K at the centre, with curved branches reaching out to AI assistants, on a dark rounded square.
+- New logo: the Infomaniak K avatar with two white AI sparkles inside the blue square.
 
 ## [0.1.3] - 2026-11-15
 
