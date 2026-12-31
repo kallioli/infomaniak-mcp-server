@@ -1,15 +1,57 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0098FF"/>
-      <stop offset="1" stop-color="#5B4BFF"/>
-    </linearGradient>
+    <filter id="glow0" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.5"/></filter>
+    <filter id="glow1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
   </defs>
-  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
-  <path d="M21 13 V51" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/>
-  <path d="M22.5 37 L38 25" stroke="#fff" stroke-width="5.5" stroke-linecap="round" fill="none"/>
-  <path d="M29 33 L40 46" stroke="#fff" stroke-width="5.5" stroke-linecap="round" fill="none"/>
-  <circle cx="40" cy="23.5" r="5" fill="#fff"/>
-  <circle cx="41.5" cy="47.5" r="5" fill="#fff"/>
-  <path d="M51 7 L52.9 12.1 L58 14 L52.9 15.9 L51 21 L49.1 15.9 L44 14 L49.1 12.1 Z" fill="#fff"/>
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="#161D2E"/>
+  <path d="M38 27.5 L38.985 27.431" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M38.985 27.431 L39.848 27.234" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M39.848 27.234 L40.603 26.923" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M40.603 26.923 L41.264 26.512" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M41.264 26.512 L41.844 26.016" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M41.844 26.016 L42.356 25.448" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M42.356 25.448 L42.814 24.823" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M42.814 24.823 L43.232 24.156" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M43.232 24.156 L43.623 23.46" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M43.623 23.46 L44 22.75" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M44 22.75 L44.377 22.04" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M44.377 22.04 L44.768 21.344" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M44.768 21.344 L45.186 20.677" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M45.186 20.677 L45.644 20.052" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M45.644 20.052 L46.156 19.484" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M46.156 19.484 L46.736 18.988" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M46.736 18.988 L47.397 18.577" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M47.397 18.577 L48.152 18.266" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M48.152 18.266 L49.015 18.069" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M49.015 18.069 L50 18" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M38 36.5 L38.985 36.569" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M38.985 36.569 L39.848 36.766" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M39.848 36.766 L40.603 37.077" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M40.603 37.077 L41.264 37.488" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M41.264 37.488 L41.844 37.984" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M41.844 37.984 L42.356 38.552" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M42.356 38.552 L42.814 39.177" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M42.814 39.177 L43.232 39.844" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M43.232 39.844 L43.623 40.54" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M43.623 40.54 L44 41.25" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M44 41.25 L44.377 41.96" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M44.377 41.96 L44.768 42.656" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M44.768 42.656 L45.186 43.323" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M45.186 43.323 L45.644 43.948" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M45.644 43.948 L46.156 44.516" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M46.156 44.516 L46.736 45.012" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M46.736 45.012 L47.397 45.423" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M47.397 45.423 L48.152 45.734" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M48.152 45.734 L49.015 45.931" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M49.015 45.931 L50 46" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M38 32 L50 32" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <circle cx="52.5" cy="18" r="3.9" fill="#FFFFFF" opacity="0.5" filter="url(#glow0)"/>
+  <circle cx="52.5" cy="18" r="3.9" fill="#0098FF"/>
+  <circle cx="52.5" cy="32" r="3.9" fill="#FFFFFF" opacity="0.5" filter="url(#glow0)"/>
+  <circle cx="52.5" cy="32" r="3.9" fill="#0098FF"/>
+  <circle cx="52.5" cy="46" r="3.9" fill="#FFFFFF" opacity="0.5" filter="url(#glow0)"/>
+  <circle cx="52.5" cy="46" r="3.9" fill="#0098FF"/>
+  <rect x="8" y="16.5" width="31" height="31" rx="3.1" fill="#FFFFFF" opacity="0.5" filter="url(#glow1)"/>
+  <rect x="8" y="16.5" width="31" height="31" rx="3.1" fill="#0098FF"/>
+  <polygon points="14.613,42.416 21.061,42.416 21.061,38.2 23.415,35.93 26.765,42.416 33.895,42.416 27.607,31.915 33.523,26.296 25.773,26.296 21.061,31.628 21.061,16.5 14.613,16.5" fill="#FFFFFF"/>
 </svg>
