@@ -1,7 +1,7 @@
 {
  "openapi": "3.1.0",
  "info": {
-  "title": "Infomaniak API — undocumented operations",
+  "title": "Infomaniak API: undocumented operations",
   "version": "1.0.0",
   "description": "To be merged on top of the official spec: missing operations are added, x-ik-replace replaces the official operation, x-ik-extra-parameters adds parameters."
  },
@@ -680,7 +680,7 @@
       "bearerAuth": []
      }
     ],
-    "x-ik-correction": "la réponse 201 est l'identifiant (entier) de l'équipe, pas l'objet — vérifié le 2026-11-08",
+    "x-ik-correction": "la réponse 201 est l'identifiant (entier) de l'équipe, pas l'objet, vérifié le 2026-11-08",
     "x-ik-replace": true
    }
   },
@@ -3977,7 +3977,7 @@
       "bearerAuth": []
      }
     ],
-    "x-ik-correction": "valeurs de type non documentées (openrc, cloudsyaml) ; region = pub1|pub2 (pas dc3-a) ; réponse asynchrone — vérifié le 2026-11-08",
+    "x-ik-correction": "valeurs de type non documentées (openrc, cloudsyaml) ; region = pub1|pub2 (pas dc3-a) ; réponse asynchrone ; vérifié le 2026-11-08",
     "x-ik-replace": true
    }
   },

@@ -265,7 +265,7 @@ export function TokensPage() {
                   <td>
                     {tk.connections.map((c) => (
                       <div key={c.id} className={c.id === tk.defaultConnectionId ? "" : "muted"}>
-                        {c.name ?? "—"}
+                        {c.name ?? "-"}
                         {c.id === tk.defaultConnectionId && tk.connections.length > 1 && <span title={t("Default connection")}> ★</span>}
                       </div>
                     ))}

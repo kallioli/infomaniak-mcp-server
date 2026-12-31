@@ -12,8 +12,8 @@ VS Code…) access to the **whole Infomaniak API**, with a web admin portal to m
 
 ## Features
 
-- **The whole API, a handful of tools.** 1,787 operations — domains & DNS, web hosting, kDrive, Mail, kSuite, kChat,
-  Public Cloud, Swiss Backup, streaming, VOD, newsletters… — reachable through six tools instead of one tool per
+- **The whole API, a handful of tools.** 1,787 operations (domains & DNS, web hosting, kDrive, Mail, kSuite, kChat,
+  Public Cloud, Swiss Backup, streaming, VOD, newsletters…) reachable through six tools instead of one tool per
   endpoint. Every call is validated against the catalog.
 - **Several accounts.** One server, many Infomaniak logins and organisations; the assistant picks the right one per
   call ("list the domains of ACME").
@@ -38,13 +38,13 @@ podman logs infomaniak-mcp-server | grep "Setup code"
 
 Open <http://localhost:9090>, enter the setup code and follow the wizard:
 
-1. **Admin account** — the one-time code from the logs proves you own the server.
-2. **Access & security** — public URL, reverse proxy, global read-only mode.
-3. **Infomaniak connection** — paste an API token created in the
+1. **Admin account**: the one-time code from the logs proves you own the server.
+2. **Access & security**: public URL, reverse proxy, global read-only mode.
+3. **Infomaniak connection**: paste an API token created in the
    [Infomaniak Manager](https://manager.infomaniak.com/v3/ng/accounts/token/list) (at least the `accounts` scope, plus
    the products you want to drive); it is tested live and you pick a default organisation.
-4. **OAuth** (optional) — enables "Sign in with Infomaniak" for claude.ai.
-5. **MCP token** — generated with a ready-to-paste client command.
+4. **OAuth** (optional): enables "Sign in with Infomaniak" for claude.ai.
+5. **MCP token**: generated with a ready-to-paste client command.
 
 Docker works the same way (`docker run …` with the same options).
 
@@ -100,9 +100,9 @@ The assistant searches the catalog, reads the operation's description, then call
 
 Two levels, chosen **per call**:
 
-- **Connection** — a set of Infomaniak credentials: your company, customer A, customer B… An MCP token is granted one
+- **Connection**: a set of Infomaniak credentials (your company, customer A, customer B…). An MCP token is granted one
   or more connections, one being its default, and never sees the others. A read-only connection refuses writes.
-- **Organisation** — the Infomaniak accounts a login can manage. Each connection can have a default one.
+- **Organisation**: the Infomaniak accounts a login can manage. Each connection can have a default one.
 
 `infomaniak_get` and `infomaniak_request` take `account` (organisation **name or id**) and, when several connections
 are available, `connection`. The token's own choices are listed in the tool schema, so the assistant needs no extra
@@ -111,7 +111,7 @@ call to pick them; an ambiguous name is refused with the candidates. The organis
 
 ### Confirmation of risky operations
 
-Every `DELETE`, restore, checkout and transfer — documented or not — needs the user's explicit confirmation. When the
+Every `DELETE`, restore, checkout and transfer, documented or not, needs the user's explicit confirmation. When the
 client supports MCP elicitation, the server asks the user directly; otherwise the call is refused until the assistant
 confirms with the user and retries with `confirm: true`. `infomaniak_describe_operation` shows `needsConfirmation`.
 
@@ -177,16 +177,16 @@ precedence and lock the matching field in the portal, which suits GitOps deploym
 | --- | --- | --- |
 | `PORT`, `HOST` | `3000`, `0.0.0.0` | MCP endpoint |
 | `ADMIN_PORT`, `ADMIN_HOST`, `ADMIN_ENABLED` | `9090`, `HOST`, `true` | Admin portal |
-| `ADMIN_PASSWORD` | — | Sets the admin password at startup (skips the first wizard step) |
+| `ADMIN_PASSWORD` | none | Sets the admin password at startup (skips the first wizard step) |
 | `DATA_DIR` | `./data` (`/data` in the image) | SQLite database and generated secret key |
-| `MCP_SECRET_KEY` | generated in `DATA_DIR/secret.key` | Encrypts stored Infomaniak tokens — back it up |
-| `PUBLIC_URL` | — | Public HTTPS origin, required for OAuth |
-| `TRUST_PROXY` | — | Number of reverse proxies in front of the server (e.g. `1`) |
+| `MCP_SECRET_KEY` | generated in `DATA_DIR/secret.key` | Encrypts stored Infomaniak tokens; back it up |
+| `PUBLIC_URL` | none | Public HTTPS origin, required for OAuth |
+| `TRUST_PROXY` | none | Number of reverse proxies in front of the server (e.g. `1`) |
 | `INFOMANIAK_READ_ONLY` | `false` | Read-only for every client |
 | `MAX_RESPONSE_CHARS` | `60000` | Longer API responses are truncated |
-| `INFOMANIAK_OAUTH_CLIENT_ID`, `INFOMANIAK_OAUTH_CLIENT_SECRET`, `INFOMANIAK_OAUTH_SCOPES`, `OAUTH_SECRET` | — | OAuth application |
-| `MCP_ALLOWED_HOSTS` | — | Host header allow-list |
-| `MCP_API_KEYS`, `INFOMANIAK_API_TOKEN` | — | Static API keys mode |
+| `INFOMANIAK_OAUTH_CLIENT_ID`, `INFOMANIAK_OAUTH_CLIENT_SECRET`, `INFOMANIAK_OAUTH_SCOPES`, `OAUTH_SECRET` | none | OAuth application |
+| `MCP_ALLOWED_HOSTS` | none | Host header allow-list |
+| `MCP_API_KEYS`, `INFOMANIAK_API_TOKEN` | none | Static API keys mode |
 
 Put the MCP endpoint behind HTTPS before exposing it: tokens travel in request headers.
 

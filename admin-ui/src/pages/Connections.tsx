@@ -28,7 +28,7 @@ export function OrganisationSelect({ connectionId, value, onChange }: { connecti
         <option value="">{t("None (the AI sets account_id when needed)")}</option>
         {organisations?.map((o) => (
           <option key={o.id} value={o.id}>
-            {o.name} — {o.id}
+            {o.name} ({o.id})
           </option>
         ))}
         {value !== null && !known && <option value={value}>{t("Organisation {id}", { id: value })}</option>}
@@ -216,7 +216,7 @@ export function ConnectionsPage() {
                     <code>••••{c.tokenHint}</code>
                   </td>
                   <td>{c.readOnly ? <Badge tone="info">{t("Read-only")}</Badge> : <Badge>{t("Read/write")}</Badge>}</td>
-                  <td>{c.defaultAccountId ? <code>{c.defaultAccountId}</code> : <span className="muted">—</span>}</td>
+                  <td>{c.defaultAccountId ? <code>{c.defaultAccountId}</code> : <span className="muted">-</span>}</td>
                   <td>
                     <div className="inline">
                       <StatusDot ok={c.lastCheck?.ok} />

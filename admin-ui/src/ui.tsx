@@ -5,7 +5,7 @@ import { useI18n } from "./i18n";
 export function useFormat() {
   const { t, locale } = useI18n();
   const formatDate = (ts: number | null | undefined): string => {
-    if (!ts) return "—";
+    if (!ts) return "-";
     return new Date(ts).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
   };
   const formatRelative = (ts: number | null | undefined): string => {

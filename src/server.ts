@@ -59,7 +59,7 @@ function text(content: string, isError = false): CallToolResult {
 }
 
 function formatOperationLine(op: Operation): string {
-  return `${op.method} ${op.path} — ${op.summary}${op.deprecated ? " (deprecated)" : ""} [${op.tag}]`;
+  return `${op.method} ${op.path}: ${op.summary}${op.deprecated ? " (deprecated)" : ""} [${op.tag}]`;
 }
 
 function fillTemplate(path: string, params: Record<string, string | number> = {}): string {
@@ -318,7 +318,7 @@ export function createServer(options: ServerOptions): McpServer {
 
     let output = typeof res.data === "string" ? res.data : JSON.stringify(res.data, null, 2);
     if (output.length > maxResponseChars) {
-      output = `${output.slice(0, maxResponseChars)}\n… [truncated ${output.length - maxResponseChars} characters — narrow the request with filters or pagination (page/per_page)]`;
+      output = `${output.slice(0, maxResponseChars)}\n… [truncated ${output.length - maxResponseChars} characters; narrow the request with filters or pagination (page/per_page)]`;
     }
     const via = [multiple ? `connection: ${connection.name}` : undefined, accountId !== undefined ? `account: ${accountId}` : undefined]
       .filter(Boolean)
@@ -347,7 +347,7 @@ export function createServer(options: ServerOptions): McpServer {
           return `${header}\n  (organisations unavailable: ${list ?? "not loaded"}; the token may lack the "accounts" scope)`;
         }
         if (!list.length) return `${header}\n  (no organisation visible with this token)`;
-        const lines = list.map((o) => `  - ${o.name} — account ${o.id}${o.id === c.defaultAccountId ? " (default)" : ""}`);
+        const lines = list.map((o) => `  - ${o.name}, account ${o.id}${o.id === c.defaultAccountId ? " (default)" : ""}`);
         return [header, ...lines].join("\n");
       });
       return text(blocks.join("\n\n"));

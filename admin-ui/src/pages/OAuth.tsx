@@ -294,7 +294,7 @@ export function OAuthPage() {
                     {r.includePersonal && <div className={r.defaultConnectionId === null ? "" : "muted"}>{t("Personal login")}{r.defaultConnectionId === null && " ★"}</div>}
                     {r.connections.map((c) => (
                       <div key={c.id} className={c.id === r.defaultConnectionId ? "" : "muted"}>
-                        {c.name ?? "—"}
+                        {c.name ?? "-"}
                         {c.id === r.defaultConnectionId && " ★"}
                       </div>
                     ))}

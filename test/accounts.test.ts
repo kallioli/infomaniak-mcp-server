@@ -70,9 +70,9 @@ describe("multiple connections and organisations", () => {
     const { client } = await setup([PROD, CLIENT_B]);
     const text = textOf(await client.callTool({ name: "infomaniak_list_accounts", arguments: {} }));
     expect(text).toContain('Connection "Prod" (default, read/write)');
-    expect(text).toContain("Acme SA — account 111 (default)");
+    expect(text).toContain("Acme SA, account 111 (default)");
     expect(text).toContain('Connection "Client B" (read-only)');
-    expect(text).toContain("Client B SA — account 333");
+    expect(text).toContain("Client B SA, account 333");
   });
 
   it("switches connection per call", async () => {

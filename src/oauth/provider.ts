@@ -231,7 +231,7 @@ export class InfomaniakOAuthProvider implements OAuthServerProvider {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Allow access — Infomaniak MCP Server</title>
+<title>Allow access | Infomaniak MCP Server</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 body{font-family:system-ui,sans-serif;background:#f5f7fb;color:#1c2333;margin:0;display:grid;place-items:center;min-height:100vh}

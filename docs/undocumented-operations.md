@@ -11,8 +11,8 @@ Current content: **196 added operations** (118 executed successfully with an API
 | `x-ik-undocumented: true` | `undocumented: true` | Not in the official spec; may change without notice. |
 | `x-ik-evidence.token_check.verdict != "token-ok"` | `verified: false` | Seen in the manager, never executed with a token: body and response are not documented. |
 | `x-ik-dangerous: true` | `needsConfirmation: true` | Orders, transfers, account users… |
-| `x-ik-replace: true` + `x-ik-correction` | — | Replaces an official operation (official scopes and tags are kept). |
-| `x-ik-extra-parameters` | — | Parameters added to an official operation (duplicates ignored). |
+| `x-ik-replace: true` + `x-ik-correction` | none | Replaces an official operation (official scopes and tags are kept). |
+| `x-ik-extra-parameters` | none | Parameters added to an official operation (duplicates ignored). |
 
 `needsConfirmation` also covers, documented or not, every `DELETE` and every restore, checkout or transfer: `infomaniak_request` asks the user through MCP elicitation when the client supports it, and otherwise refuses the call unless the assistant passes `confirm: true` after the user confirmed.
 
@@ -278,16 +278,16 @@ Official component schemas are never overridden by the extensions (a warning is 
 
 | Method | Path | Correction |
 |---|---|---|
-| POST | `/1/accounts/{account}/teams` | The 201 response is the team id (integer), not the team object — checked on 2026-11-08. |
-| POST | `/1/public_clouds/{public_cloud_id}/projects` | Asynchronous response (202 `delayed` + task), not described in the official docs — checked on 2026-11-08 on a test project. |
-| DELETE | `/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}` | Asynchronous response (202 `delayed` + task), not described in the official docs — checked on 2026-11-08 on a test project. |
-| PATCH | `/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}` | Asynchronous response (202 `delayed` + task), not described in the official docs — checked on 2026-11-08 on a test project. |
+| POST | `/1/accounts/{account}/teams` | The 201 response is the team id (integer), not the team object, checked on 2026-11-08. |
+| POST | `/1/public_clouds/{public_cloud_id}/projects` | Asynchronous response (202 `delayed` + task), not described in the official docs, checked on 2026-11-08 on a test project. |
+| DELETE | `/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}` | Asynchronous response (202 `delayed` + task), not described in the official docs, checked on 2026-11-08 on a test project. |
+| PATCH | `/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}` | Asynchronous response (202 `delayed` + task), not described in the official docs, checked on 2026-11-08 on a test project. |
 | POST | `/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/credentials` | `user_id` is required; the response holds both access and secret (the secret can never be read again). |
 | POST | `/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas` | `kubernetes_version` enum outdated in the official docs (1.29–1.31); current values come from `GET /1/public_clouds/kaas/versions` (2026-11-08). |
-| POST | `/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/users` | Asynchronous response (202 `delayed` + task), not described in the official docs — checked on 2026-11-08 on a test project. |
-| DELETE | `/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/users/{public_cloud_user_id}` | Asynchronous response (202 `delayed` + task), not described in the official docs — checked on 2026-11-08 on a test project. |
-| GET | `/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/users/{public_cloud_user_id}/authentication/{type}` | Undocumented `type` values (`openrc`, `cloudsyaml`); `region` is `pub1`/`pub2` (not `dc3-a`); asynchronous response — checked on 2026-11-08. |
-| GET | `/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/users/{public_cloud_user_id}/openrc` | Asynchronous response (202 `delayed` + task), not described in the official docs — checked on 2026-11-08 on a test project. |
+| POST | `/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/users` | Asynchronous response (202 `delayed` + task), not described in the official docs, checked on 2026-11-08 on a test project. |
+| DELETE | `/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/users/{public_cloud_user_id}` | Asynchronous response (202 `delayed` + task), not described in the official docs, checked on 2026-11-08 on a test project. |
+| GET | `/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/users/{public_cloud_user_id}/authentication/{type}` | Undocumented `type` values (`openrc`, `cloudsyaml`); `region` is `pub1`/`pub2` (not `dc3-a`); asynchronous response, checked on 2026-11-08. |
+| GET | `/1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/users/{public_cloud_user_id}/openrc` | Asynchronous response (202 `delayed` + task), not described in the official docs, checked on 2026-11-08 on a test project. |
 
 ## Known limits
 
