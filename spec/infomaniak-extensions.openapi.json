@@ -18742,11 +18742,28 @@
   "/2/profile/support/tickets": {
    "get": {
     "tags": [
-     "Core Resources > Profile"
+     "Core Resources > Support tickets"
     ],
-    "summary": "GET /2/profile/support/tickets",
+    "summary": "List my support tickets",
     "operationId": "ikx_get_profile_support_tickets",
-    "parameters": [],
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
     "responses": {
      "200": {
       "description": "Observé dans le manager",
@@ -18759,7 +18776,40 @@
            "type": "string"
           },
           "data": {
-           "type": "array"
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "subject": {
+              "type": "string"
+             },
+             "mask": {
+              "type": "string",
+              "description": "Public ticket reference (AAA-AAA-00000-000), used to reply to or close the ticket."
+             },
+             "status": {
+              "type": "string",
+              "description": "open (being handled), waiting (an answer is expected from you) or closed."
+             },
+             "created": {
+              "type": "integer",
+              "description": "Unix timestamp."
+             },
+             "updated": {
+              "type": "integer",
+              "description": "Unix timestamp."
+             },
+             "closed": {
+              "type": [
+               "integer",
+               "null"
+              ]
+             }
+            }
+           }
           },
           "total": {
            "type": "integer"
@@ -18817,7 +18867,8 @@
       "anon_status": 401,
       "verdict": "token-ok"
      }
-    }
+    },
+    "description": "Support tickets opened by the current user, without their messages. Read the messages with GET /api/web-components/1/chatbot/init?with=tickets."
    }
   },
   "/account": {
@@ -20211,6 +20262,540 @@
       "status": 200,
       "anon_status": 401,
       "verdict": "token-ok"
+     }
+    }
+   }
+  },
+  "/api/web-components/1/chatbot/cerberus": {
+   "put": {
+    "tags": [
+     "Core Resources > Support tickets"
+    ],
+    "summary": "Reply to a support ticket, or close it",
+    "description": "Helpdesk widget API on welcome.infomaniak.com. Send mask + comment (and optional files) to add a message to the ticket, or mask + status=closed to close it: a closed ticket is considered solved and gets no further answer from the support. The message is sent to Infomaniak support in the user's name.",
+    "operationId": "ikx_put_web_components_chatbot_cerberus",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "mask": {
+          "type": "string",
+          "description": "Ticket reference, as returned in the ticket's mask field."
+         },
+         "comment": {
+          "type": "string",
+          "description": "Message to add to the ticket (reply)."
+         },
+         "files": {
+          "type": "array",
+          "description": "Attachments of a reply (the widget allows 50 MB per file).",
+          "items": {
+           "type": "object",
+           "properties": {
+            "name": {
+             "type": "string"
+            },
+            "type": {
+             "type": "string",
+             "description": "MIME type."
+            },
+            "encoding": {
+             "type": "string",
+             "enum": [
+              "base64"
+             ]
+            },
+            "content": {
+             "type": "string",
+             "description": "File as a data URL (data:<type>;base64,…)."
+            }
+           },
+           "required": [
+            "name",
+            "type",
+            "encoding",
+            "content"
+           ]
+          }
+         },
+         "status": {
+          "type": "string",
+          "enum": [
+           "closed"
+          ],
+          "description": "Send closed (without comment) to close the ticket."
+         }
+        },
+        "required": [
+         "mask"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "default": {
+      "description": "Non observé (lu dans le code du manager, requête non envoyée)"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-ik-undocumented": true,
+    "x-ik-dangerous": true,
+    "x-ik-evidence": {
+     "service": "support",
+     "source": "manager-code",
+     "inertia": false,
+     "host": "welcome.infomaniak.com",
+     "observations": 0,
+     "auth": [
+      "cookie",
+      "bearer"
+     ],
+     "via": [
+      "manager/helpdesk web component"
+     ],
+     "manager_pages": [
+      "manager.infomaniak.com/v3/{v3_id}/ng/home"
+     ],
+     "statuses": [],
+     "blocked_write": true,
+     "token_check": {
+      "status": 422,
+      "anon_status": 401,
+      "verdict": "token-accepted",
+      "note": "an empty body gets 422 validation_failed with a token, 401 without: the token is accepted, a real write was never sent"
+     }
+    }
+   }
+  },
+  "/api/web-components/1/chatbot/init": {
+   "get": {
+    "tags": [
+     "Core Resources > Support tickets"
+    ],
+    "summary": "Read my support tickets with their messages",
+    "description": "Helpdesk widget API on welcome.infomaniak.com (not api.infomaniak.com). With with=tickets, data.tickets holds every open ticket of the user and its messages (client and support). There is no route for a single ticket.",
+    "operationId": "ikx_get_web_components_chatbot_init",
+    "parameters": [
+     {
+      "name": "with",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated: tickets, phone, chat, support, or * for everything. Pass tickets to get the tickets."
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "fr",
+        "en",
+        "de",
+        "it",
+        "es"
+       ]
+      }
+     },
+     {
+      "name": "account_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Organisation to read the support state for."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Observé dans le manager",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "result": {
+           "type": "string"
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "tickets": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "id": {
+                "type": "integer"
+               },
+               "subject": {
+                "type": "string"
+               },
+               "mask": {
+                "type": "string",
+                "description": "Public ticket reference (AAA-AAA-00000-000), used to reply to or close the ticket."
+               },
+               "status": {
+                "type": "string",
+                "description": "open (being handled), waiting (an answer is expected from you) or closed."
+               },
+               "created": {
+                "type": "integer",
+                "description": "Unix timestamp."
+               },
+               "updated": {
+                "type": "integer",
+                "description": "Unix timestamp."
+               },
+               "closed": {
+                "type": [
+                 "integer",
+                 "null"
+                ]
+               },
+               "messages": {
+                "type": "array",
+                "items": {
+                 "type": "object",
+                 "properties": {
+                  "content": {
+                   "type": "string"
+                  },
+                  "type": {
+                   "type": "string",
+                   "enum": [
+                    "client",
+                    "support"
+                   ]
+                  },
+                  "created_at": {
+                   "type": "integer"
+                  }
+                 }
+                }
+               }
+              }
+             }
+            },
+            "has_conversation": {
+             "type": "boolean"
+            },
+            "is_active": {
+             "type": "boolean"
+            },
+            "is_restricted": {
+             "type": "boolean"
+            },
+            "support_busy": {
+             "type": "boolean"
+            },
+            "ticket_limit_reached": {
+             "type": "boolean"
+            },
+            "ticket_need_offer_update": {
+             "type": "boolean"
+            },
+            "chatbot_enabled": {
+             "type": "boolean"
+            }
+           }
+          }
+         },
+         "required": [
+          "data",
+          "result"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-ik-undocumented": true,
+    "x-ik-evidence": {
+     "service": "support",
+     "source": "capture",
+     "inertia": false,
+     "host": "welcome.infomaniak.com",
+     "observations": 1,
+     "auth": [
+      "cookie",
+      "bearer"
+     ],
+     "via": [
+      "manager/helpdesk web component"
+     ],
+     "manager_pages": [
+      "manager.infomaniak.com/v3/{v3_id}/ng/home"
+     ],
+     "statuses": [
+      200
+     ],
+     "blocked_write": false,
+     "token_check": {
+      "status": 200,
+      "anon_status": 200,
+      "verdict": "token-ok",
+      "note": "anonymous calls answer 200 without the user's data"
+     }
+    }
+   }
+  },
+  "/api/web-components/1/support/contact": {
+   "get": {
+    "tags": [
+     "Core Resources > Support tickets"
+    ],
+    "summary": "Reference data of the support contact form",
+    "description": "Helpdesk widget API on welcome.infomaniak.com. The keys of data are the service_slug values accepted when opening a ticket (billing, domain, hosting, mail, public_cloud…); custom_data lists the extra choices of some services.",
+    "operationId": "ikx_get_web_components_support_contact",
+    "parameters": [
+     {
+      "name": "with",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "* for everything."
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "fr",
+        "en",
+        "de",
+        "it",
+        "es"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Observé dans le manager",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "result": {
+           "type": "string"
+          },
+          "data": {
+           "type": "object",
+           "description": "Keyed by service slug.",
+           "additionalProperties": true
+          }
+         },
+         "required": [
+          "data",
+          "result"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-ik-undocumented": true,
+    "x-ik-evidence": {
+     "service": "support",
+     "source": "capture",
+     "inertia": false,
+     "host": "welcome.infomaniak.com",
+     "observations": 1,
+     "auth": [
+      "cookie",
+      "bearer"
+     ],
+     "via": [
+      "manager/helpdesk web component"
+     ],
+     "manager_pages": [
+      "manager.infomaniak.com/v3/{v3_id}/ng/home"
+     ],
+     "statuses": [
+      200
+     ],
+     "blocked_write": false,
+     "token_check": {
+      "status": 200,
+      "anon_status": 200,
+      "verdict": "token-ok",
+      "note": "anonymous calls answer 200 without the user's data"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Core Resources > Support tickets"
+    ],
+    "summary": "Open a support ticket",
+    "description": "Helpdesk widget API on welcome.infomaniak.com. Creates a ticket sent to Infomaniak support in the user's name; the response carries its reference in data.mask. A 422 validation_failed response lists the fields in error (context.attribute).",
+    "operationId": "ikx_post_web_components_support_contact",
+    "parameters": [
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "fr",
+        "en",
+        "de",
+        "it",
+        "es"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "contact_type": {
+          "type": "string",
+          "enum": [
+           "tech",
+           "admin",
+           "comm",
+           "entertainment"
+          ],
+          "description": "Department: technical, administrative, sales or entertainment."
+         },
+         "service_slug": {
+          "type": "string",
+          "description": "Product concerned: a key of GET /api/web-components/1/support/contact."
+         },
+         "subject": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         },
+         "lang": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string",
+          "description": "Only needed when not signed in."
+         },
+         "partner_account": {
+          "type": "string",
+          "description": "Partner accounts: the customer account concerned."
+         },
+         "drive_os": {
+          "type": "string"
+         },
+         "drive_app_version": {
+          "type": "string"
+         },
+         "swiss_backup_product": {
+          "type": "string"
+         },
+         "swiss_backup_storage": {
+          "type": "string"
+         },
+         "swiss_backup_slot_cloud": {
+          "type": "string"
+         },
+         "swiss_backup_acronis_device": {
+          "type": "string"
+         },
+         "public_cloud_product": {
+          "type": "string"
+         },
+         "public_cloud_project": {
+          "type": "string"
+         },
+         "public_cloud_region": {
+          "type": "string"
+         },
+         "public_cloud_service": {
+          "type": "string"
+         },
+         "public_cloud_service_info": {
+          "type": "string"
+         },
+         "number_file": {
+          "type": "integer",
+          "description": "Number of attachments, sent as file_1, file_2…"
+         }
+        },
+        "required": [
+         "contact_type",
+         "service_slug",
+         "subject",
+         "description"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "default": {
+      "description": "Non observé (lu dans le code du manager, requête non envoyée)"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-ik-undocumented": true,
+    "x-ik-dangerous": true,
+    "x-ik-evidence": {
+     "service": "support",
+     "source": "manager-code",
+     "inertia": false,
+     "host": "welcome.infomaniak.com",
+     "observations": 0,
+     "auth": [
+      "cookie",
+      "bearer"
+     ],
+     "via": [
+      "manager/helpdesk web component"
+     ],
+     "manager_pages": [
+      "manager.infomaniak.com/v3/{v3_id}/ng/home"
+     ],
+     "statuses": [],
+     "blocked_write": true,
+     "token_check": {
+      "status": 422,
+      "verdict": "token-accepted",
+      "note": "an empty body gets 422 validation_failed with a token, 401 without: the token is accepted, a real write was never sent"
      }
     }
    }

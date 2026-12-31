@@ -9,6 +9,8 @@ export interface ApiRequest {
   path: string;
   query?: Record<string, unknown>;
   body?: unknown;
+  /** Body encoding expected by the operation; anything but multipart/form-data is sent as JSON. */
+  contentType?: string;
   /** Overrides the API host, e.g. for kChat which lives on <team>.kchat.infomaniak.com. */
   baseUrl?: string;
 }
@@ -36,6 +38,29 @@ function buildUrl(baseUrl: string, path: string, query?: Record<string, unknown>
   return url.toString();
 }
 
+/**
+ * Encodes a JSON object as multipart/form-data: scalars become fields, and an object with `name` and a base64
+ * `content` (optionally `type`) becomes a file part.
+ */
+export function toFormData(body: unknown): FormData {
+  const form = new FormData();
+  if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("a multipart body must be a JSON object");
+  for (const [key, value] of Object.entries(body)) {
+    if (value === undefined || value === null) continue;
+    if (typeof value === "object") {
+      const file = value as { name?: unknown; content?: unknown; type?: unknown };
+      if (Array.isArray(value) || typeof file.name !== "string" || typeof file.content !== "string") {
+        throw new Error(`field "${key}" must be a scalar or a file given as {name, content (base64), type}`);
+      }
+      const type = typeof file.type === "string" ? file.type : "application/octet-stream";
+      form.append(key, new Blob([Buffer.from(file.content, "base64")], { type }), file.name);
+    } else {
+      form.append(key, String(value));
+    }
+  }
+  return form;
+}
+
 export class InfomaniakClient {
   private readonly baseUrl: string;
   private readonly timeoutMs: number;
@@ -49,14 +74,16 @@ export class InfomaniakClient {
 
   async request(req: ApiRequest): Promise<ApiResponse> {
     const url = buildUrl(req.baseUrl ?? this.baseUrl, req.path, req.query);
+    // fetch sets the multipart Content-Type itself, with the boundary.
+    const multipart = req.body !== undefined && req.contentType === "multipart/form-data";
     const init: RequestInit = {
       method: req.method,
       headers: {
         Authorization: `Bearer ${req.token}`,
         Accept: "application/json",
-        ...(req.body !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...(req.body !== undefined && !multipart ? { "Content-Type": "application/json" } : {}),
       },
-      body: req.body !== undefined ? JSON.stringify(req.body) : undefined,
+      body: req.body === undefined ? undefined : multipart ? toFormData(req.body) : JSON.stringify(req.body),
     };
 
     let res = await this.fetchImpl(url, { ...init, signal: AbortSignal.timeout(this.timeoutMs) });

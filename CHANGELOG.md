@@ -3,6 +3,18 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Support tickets: reading the tickets with their messages, replying, closing and opening a ticket, through the
+  manager's helpdesk API on `welcome.infomaniak.com` (`/api/web-components/1/…`). Reading works with an API token; the write
+  operations accept the token but were never sent for real, and ask for a confirmation.
+- `infomaniak_request` sends `multipart/form-data` bodies: scalar fields, and files given as
+  `{name, content (base64), type}`.
+
+### Changed
+- New logo: the Infomaniak K branching out to three tools, on a dark rounded square.
+
 ## [0.1.3] - 2026-11-15
 
 ### Security

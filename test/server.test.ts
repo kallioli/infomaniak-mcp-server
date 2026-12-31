@@ -111,6 +111,54 @@ describe("mcp tools", () => {
     expect(calls.map((c) => c.url)).toEqual(["https://acme.kchat.infomaniak.com/api/v4/users/me"]);
   });
 
+  it("routes support ticket operations to the web-components host", async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const client = await connect({ fetch: fakeFetch(calls) });
+    await client.callTool({
+      name: "infomaniak_get",
+      arguments: { path: "/api/web-components/1/chatbot/init", query: { with: "tickets" } },
+    });
+    expect(calls.map((c) => c.url)).toEqual(["https://welcome.infomaniak.com/api/web-components/1/chatbot/init?with=tickets"]);
+
+    // Replying to a ticket writes to Infomaniak support in the user's name: it is confirmed first.
+    const reply = { path: "/api/web-components/1/chatbot/cerberus", method: "PUT", body: { mask: "AAA-BBB-00000-000", comment: "Hello" } };
+    const refused = await client.callTool({ name: "infomaniak_request", arguments: reply });
+    expect(refused.isError).toBe(true);
+    expect(calls).toHaveLength(1);
+    await client.callTool({ name: "infomaniak_request", arguments: { ...reply, confirm: true } });
+    expect(calls[1].url).toBe("https://welcome.infomaniak.com/api/web-components/1/chatbot/cerberus");
+    expect(JSON.parse(String(calls[1].init.body))).toEqual(reply.body);
+  });
+
+  it("sends multipart bodies as form data", async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const client = await connect({ fetch: fakeFetch(calls) });
+    await client.callTool({
+      name: "infomaniak_request",
+      arguments: {
+        path: "/api/web-components/1/support/contact",
+        method: "POST",
+        confirm: true,
+        body: {
+          contact_type: "tech",
+          service_slug: "hosting",
+          subject: "Subject",
+          description: "Text",
+          number_file: 1,
+          file_1: { name: "log.txt", type: "text/plain", content: Buffer.from("hi").toString("base64") },
+        },
+      },
+    });
+    const { init } = calls[0];
+    const form = init.body as FormData;
+    expect(form).toBeInstanceOf(FormData);
+    expect(form.get("subject")).toBe("Subject");
+    expect(form.get("number_file")).toBe("1");
+    expect(await (form.get("file_1") as File).text()).toBe("hi");
+    expect((form.get("file_1") as File).name).toBe("log.txt");
+    expect((init.headers as Record<string, string>)["Content-Type"]).toBeUndefined();
+  });
+
   it("flags API errors", async () => {
     const client = await connect({ fetch: fakeFetch([], 404, { result: "error", error: { code: "not_found" } }) });
     const res = await client.callTool({ name: "infomaniak_get", arguments: { path: "/1/products" } });

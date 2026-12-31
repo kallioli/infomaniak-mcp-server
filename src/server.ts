@@ -68,6 +68,10 @@ function fillTemplate(path: string, params: Record<string, string | number> = {}
   );
 }
 
+/** Operations under this prefix (support tickets) live on the manager's web-components host. */
+const WEB_COMPONENTS_PREFIX = "/api/web-components/";
+const WEB_COMPONENTS_BASE_URL = "https://welcome.infomaniak.com";
+
 /**
  * The path exactly as it will be fetched, or why it is refused. The path is authorised by matching it against the
  * catalog and then fetched, so both must see the same thing: a URL parser rewrites backslashes and dot segments (in
@@ -283,8 +287,9 @@ export function createServer(options: ServerOptions): McpServer {
     if (missing.length) {
       return text(`Missing required query parameter(s) for ${op.id}: ${missing.join(", ")}.`, true);
     }
-    if (body !== undefined && op.body && op.body.contentType !== "application/json") {
-      return text(`${op.id} expects a ${op.body.contentType} body, which this server does not support yet.`, true);
+    const contentType = op.body?.contentType;
+    if (body !== undefined && contentType && contentType !== "application/json" && contentType !== "multipart/form-data") {
+      return text(`${op.id} expects a ${contentType} body, which this server does not support yet.`, true);
     }
     // Checked here, on the canonical path that is matched and sent, so no spelling of the path can skip it.
     if (isDangerous(op)) {
@@ -301,9 +306,12 @@ export function createServer(options: ServerOptions): McpServer {
       baseUrl = `https://${team}.kchat.infomaniak.com`;
     }
 
+    // The helpdesk widget API (support tickets) is served by another host than the public API.
+    if (path.startsWith(WEB_COMPONENTS_PREFIX)) baseUrl = WEB_COMPONENTS_BASE_URL;
+
     let res;
     try {
-      res = await client.request({ token: connection.token, method, path, query, body, baseUrl });
+      res = await client.request({ token: connection.token, method, path, query, body, contentType, baseUrl });
     } catch (err) {
       return text(`Request to Infomaniak failed: ${(err as Error).message}`, true);
     }
