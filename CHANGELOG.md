@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.1.4] - 2026-12-31
 
 ### Added
 - Support tickets: reading the tickets with their messages, replying, closing and opening a ticket, through the
@@ -14,6 +14,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 - New logo: the Infomaniak K avatar with two white AI sparkles inside the blue square.
+- Tool output no longer uses em dashes: operations are listed as `METHOD path: summary` and organisations as
+  `name, account id`. The admin portal shows a hyphen in empty cells.
 
 ## [0.1.3] - 2026-11-15
 
@@ -80,6 +82,7 @@ First release.
 ### Distribution
 - Container image for linux/amd64 and linux/arm64 on `ghcr.io/kallioli/infomaniak-mcp-server`.
 
+[0.1.4]: https://github.com/kallioli/infomaniak-mcp-server/releases/tag/v0.1.4
 [0.1.3]: https://github.com/kallioli/infomaniak-mcp-server/releases/tag/v0.1.3
 [0.1.2]: https://github.com/kallioli/infomaniak-mcp-server/releases/tag/v0.1.2
 [0.1.1]: https://github.com/kallioli/infomaniak-mcp-server/releases/tag/v0.1.1
