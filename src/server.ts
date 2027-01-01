@@ -344,7 +344,7 @@ export function createServer(options: ServerOptions): McpServer {
         const header = `Connection "${c.name}" (${flags.join(", ")})`;
         const list = all.get(c.name);
         if (typeof list === "string" || list === undefined) {
-          return `${header}\n  (organisations unavailable: ${list ?? "not loaded"}; the token may lack the "accounts" scope)`;
+          return `${header}\n  (organisations unavailable: ${list ?? "not loaded"}; the token may lack the "accounts" scope, or belong to an OAuth application instead of the default one)`;
         }
         if (!list.length) return `${header}\n  (no organisation visible with this token)`;
         const lines = list.map((o) => `  - ${o.name}, account ${o.id}${o.id === c.defaultAccountId ? " (default)" : ""}`);

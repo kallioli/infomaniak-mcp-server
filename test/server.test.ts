@@ -114,6 +114,11 @@ describe("mcp tools", () => {
   it("routes support ticket operations to the web-components host", async () => {
     const calls: { url: string; init: RequestInit }[] = [];
     const client = await connect({ fetch: fakeFetch(calls) });
+    // Without "with" the API answers 200 with no ticket: the call is refused before it is sent.
+    const bare = await client.callTool({ name: "infomaniak_get", arguments: { path: "/api/web-components/1/chatbot/init" } });
+    expect(bare.isError).toBe(true);
+    expect(JSON.stringify(bare.content)).toContain("Missing required query parameter(s)");
+    expect(calls).toHaveLength(0);
     await client.callTool({
       name: "infomaniak_get",
       arguments: { path: "/api/web-components/1/chatbot/init", query: { with: "tickets" } },

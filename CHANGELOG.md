@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- Support tickets: replying to a ticket and closing it were executed with an API token and are no longer flagged
+  `verified: false`. Opening a ticket is still unverified.
+- Support tickets: the `with` query parameter is now required on `GET /api/web-components/1/chatbot/init` and
+  `GET /api/web-components/1/support/contact`, which answer 200 without any data when it is missing.
+- The README names the scopes a connection token needs (`accounts`, `user_info`) and the application to create it on.
+
 ## [0.1.4] - 2026-12-31
 
 ### Added

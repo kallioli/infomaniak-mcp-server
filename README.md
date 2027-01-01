@@ -41,8 +41,10 @@ Open <http://localhost:9090>, enter the setup code and follow the wizard:
 1. **Admin account**: the one-time code from the logs proves you own the server.
 2. **Access & security**: public URL, reverse proxy, global read-only mode.
 3. **Infomaniak connection**: paste an API token created in the
-   [Infomaniak Manager](https://manager.infomaniak.com/v3/ng/accounts/token/list) (at least the `accounts` scope, plus
-   the products you want to drive); it is tested live and you pick a default organisation.
+   [Infomaniak Manager](https://manager.infomaniak.com/v3/ng/accounts/token/list) (at least the `accounts` and `user_info` scopes,
+   plus the products you want to drive); it is tested live and you pick a default organisation. Create the token on
+   the **default application**: a token created on an OAuth application of your own only carries the identity scopes
+   (`openid`, `profile`, `email`, `phone`) and cannot list organisations or call the products.
 4. **OAuth** (optional): enables "Sign in with Infomaniak" for claude.ai.
 5. **MCP token**: generated with a ready-to-paste client command.
 
