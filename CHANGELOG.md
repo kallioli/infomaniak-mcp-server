@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- The connection test of the admin portal names the scopes the token is missing, and lists the main products it cannot
+  reach. A token without the `accounts` scope now fails the test instead of being shown as accepted.
+
 ## [0.1.4] - 2026-12-31
 
 ### Added

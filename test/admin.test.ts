@@ -16,11 +16,34 @@ const dir = mkdtempSync(join(tmpdir(), "imcp-"));
 const store = new Store(join(dir, "test.db"), SECRET);
 store.setAdminPassword(PASSWORD);
 
+/** Tokens with limited scopes, refused like Infomaniak does; any other token can do everything. */
+const TOKEN_SCOPES: Record<string, string[]> = {
+  "identity-token": ["openid", "profile", "email", "phone"],
+  "domains-token": ["accounts", "user_info", "domain:read"],
+  "no-profile-token": ["accounts", "domain:read", "mail", "drive", "public_cloud", "web", "ai-tools"],
+};
+const SCOPE_OF: Record<string, string> = {
+  "/2/profile": "user_info",
+  "/1/accounts": "accounts",
+  "/2/domains/domains": "domain:read",
+  "/2/mail_hostings": "mail",
+  "/2/drive": "drive",
+  "/1/public_clouds": "public_cloud",
+  "/1/web_hostings/sites": "web",
+  "/1/ai": "ai-tools",
+};
+
 const apiCalls: { url: string; auth: string }[] = [];
 const fakeFetch = (async (url: string | URL, init?: RequestInit) => {
   const auth = (init?.headers as Record<string, string>).Authorization;
   apiCalls.push({ url: String(url), auth });
   if (auth === "Bearer bad-token") return Response.json({ result: "error", error: { code: "not_authorized" } }, { status: 401 });
+  const granted = TOKEN_SCOPES[auth.replace("Bearer ", "")];
+  const scope = SCOPE_OF[new URL(String(url)).pathname];
+  if (granted && scope && !granted.includes(scope)) {
+    return Response.json({ result: "error", error: { code: "all_scopes", context: { scopes: [scope] } } }, { status: 403 });
+  }
+  if (granted && scope === "accounts") return Response.json({ result: "success", data: [{ id: 42, name: "ACME" }] });
   return Response.json({ result: "success", data: { display_name: "Jane" } });
 }) as typeof fetch;
 const client = new InfomaniakClient({ fetch: fakeFetch });
@@ -115,12 +138,30 @@ describe("admin api", () => {
     expect(JSON.stringify(created)).not.toContain("good-token");
     const tested = await (await call("POST", `/connections/${created.id}/test`)).json();
     expect(tested.lastCheck.ok).toBe(true);
-    expect(tested.lastCheck.detail).toMatch(/^Authenticated as Jane · /);
+    expect(tested.lastCheck.detail).toBe("Authenticated as Jane · 0 organisation");
 
     const bad = await (await call("POST", "/connections", { name: "Broken", token: "bad-token" })).json();
     expect((await (await call("POST", `/connections/${bad.id}/test`)).json()).lastCheck.ok).toBe(false);
     expect((await call("POST", "/connections", { name: "Prod", token: "dup" })).status).toBe(400);
     expect((await call("DELETE", `/connections/${bad.id}`)).status).toBe(204);
+  });
+
+  it("names the scopes a tested token is missing", async () => {
+    const check = async (token: string) => {
+      const created = await (await call("POST", "/connections", { name: token, token })).json();
+      const { lastCheck } = await (await call("POST", `/connections/${created.id}/test`)).json();
+      await call("DELETE", `/connections/${created.id}`);
+      return { ok: lastCheck.ok, detail: lastCheck.detail };
+    };
+    expect(await check("identity-token")).toEqual({
+      ok: false,
+      detail: "Token accepted · missing scopes: accounts, user_info · no access to: domain:read, mail, drive, public_cloud, web, ai-tools",
+    });
+    expect(await check("domains-token")).toEqual({
+      ok: true,
+      detail: "Authenticated as Jane · 1 organisation · no access to: mail, drive, public_cloud, web, ai-tools",
+    });
+    expect(await check("no-profile-token")).toEqual({ ok: true, detail: "Token accepted · missing scopes: user_info · 1 organisation" });
   });
 
   it("issues managed tokens usable on /mcp, restricted by category and read-only", async () => {
