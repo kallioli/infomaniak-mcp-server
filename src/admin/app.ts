@@ -5,9 +5,9 @@ import { fileURLToPath } from "node:url";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { type Catalog, SENSITIVE_CATEGORIES } from "../catalog.js";
 import type { Config } from "../config.js";
+import { checkConnection } from "../connection-check.js";
 import type { InfomaniakClient } from "../infomaniak.js";
 import { Sealer } from "../oauth/seal.js";
-import { listOrganisations } from "../organisations.js";
 import { type McpToken, type OAuthRule, type OAuthRuleInput, type Store, ValidationError } from "../store/db.js";
 import { Settings } from "../settings.js";
 import { dynamicTrustProxy } from "../trust-proxy.js";
@@ -257,34 +257,7 @@ export function createAdminApp({
       res.status(404).json({ error: "Connection not found." });
       return;
     }
-    let ok = false;
-    let detail: string;
-    try {
-      const result = await client.request({ token, method: "GET", path: "/2/profile" });
-      const data = (result.data as { data?: Record<string, unknown>; error?: { code?: string } } | null) ?? {};
-      if (result.ok) {
-        ok = true;
-        const who = data.data?.display_name ?? data.data?.email ?? data.data?.login;
-        detail = who ? `Authenticated as ${who}` : "Token accepted";
-      } else if (result.status === 401) {
-        detail = "Token invalid or expired";
-      } else if (result.status === 403) {
-        ok = true;
-        detail = "Token accepted (no access to the user profile)";
-      } else {
-        detail = `HTTP ${result.status}${data.error?.code ? ` ${data.error.code}` : ""}`;
-      }
-    } catch (err) {
-      detail = `Unreachable: ${(err as Error).message}`;
-    }
-    if (ok) {
-      try {
-        const count = (await listOrganisations(client, token)).length;
-        detail += ` · ${count} organisation${count > 1 ? "s" : ""}`;
-      } catch {
-        detail += " · organisations not visible (accounts scope missing?)";
-      }
-    }
+    const { ok, detail } = await checkConnection(client, token);
     store.recordConnectionCheck(id, ok, detail);
     res.json(store.getConnection(id));
   });
