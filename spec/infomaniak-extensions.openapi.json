@@ -20272,7 +20272,7 @@
      "Core Resources > Support tickets"
     ],
     "summary": "Reply to a support ticket, or close it",
-    "description": "Helpdesk widget API on welcome.infomaniak.com. Send mask + comment (and optional files) to add a message to the ticket, or mask + status=closed to close it: a closed ticket is considered solved and gets no further answer from the support. The message is sent to Infomaniak support in the user's name.",
+    "description": "Helpdesk widget API on welcome.infomaniak.com. Send mask + comment (and optional files) to add a message to the ticket, or mask + status=closed to close it: a closed ticket is considered solved and gets no further answer from the support. The message is sent to Infomaniak support in the user's name. Answers 200 with {\"message\": \"Ticket updated successfully\"}; a reply puts a waiting ticket back to open.",
     "operationId": "ikx_put_web_components_chatbot_cerberus",
     "parameters": [],
     "requestBody": {
@@ -20338,8 +20338,21 @@
      }
     },
     "responses": {
-     "default": {
-      "description": "Non observé (lu dans le code du manager, requête non envoyée)"
+     "200": {
+      "description": "Observed with an API token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "message": {
+           "type": "string",
+           "example": "Ticket updated successfully"
+          }
+         }
+        }
+       }
+      }
      }
     },
     "security": [
@@ -20354,7 +20367,7 @@
      "source": "manager-code",
      "inertia": false,
      "host": "welcome.infomaniak.com",
-     "observations": 0,
+     "observations": 2,
      "auth": [
       "cookie",
       "bearer"
@@ -20365,13 +20378,15 @@
      "manager_pages": [
       "manager.infomaniak.com/v3/{v3_id}/ng/home"
      ],
-     "statuses": [],
-     "blocked_write": true,
+     "statuses": [
+      200
+     ],
+     "blocked_write": false,
      "token_check": {
-      "status": 422,
+      "status": 200,
       "anon_status": 401,
-      "verdict": "token-accepted",
-      "note": "an empty body gets 422 validation_failed with a token, 401 without: the token is accepted, a real write was never sent"
+      "verdict": "token-ok",
+      "note": "executed with an API token on 2027-01-01: a reply (mask + comment) moved the ticket from waiting to open, and mask + status=closed closed it"
      }
     }
    }
@@ -20382,17 +20397,17 @@
      "Core Resources > Support tickets"
     ],
     "summary": "Read my support tickets with their messages",
-    "description": "Helpdesk widget API on welcome.infomaniak.com (not api.infomaniak.com). With with=tickets, data.tickets holds every open ticket of the user and its messages (client and support). There is no route for a single ticket.",
+    "description": "Helpdesk widget API on welcome.infomaniak.com (not api.infomaniak.com). With with=tickets, data.tickets holds every open ticket of the user and its messages (client and support); without the with parameter the answer is 200 but carries no ticket. There is no route for a single ticket.",
     "operationId": "ikx_get_web_components_chatbot_init",
     "parameters": [
      {
       "name": "with",
       "in": "query",
-      "required": false,
+      "required": true,
       "schema": {
        "type": "string"
       },
-      "description": "Comma-separated: tickets, phone, chat, support, or * for everything. Pass tickets to get the tickets."
+      "description": "Required to get any data: without it the answer is 200 with no tickets. Pass tickets for the tickets and their messages; other values (comma-separated): phone, chat, support, or * for everything."
      },
      {
       "name": "lang",
@@ -20570,11 +20585,11 @@
      {
       "name": "with",
       "in": "query",
-      "required": false,
+      "required": true,
       "schema": {
        "type": "string"
       },
-      "description": "* for everything."
+      "description": "Required to get any data: without it the answer is 200 with no service. Pass * for everything."
      },
      {
       "name": "lang",

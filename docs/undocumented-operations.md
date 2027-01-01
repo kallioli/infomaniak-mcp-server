@@ -2,7 +2,7 @@
 
 The official OpenAPI spec misses part of what the Infomaniak manager does with plain API tokens. `spec/infomaniak-extensions.openapi.json` fills the gap and is merged on top of the official spec when the catalog is built (`npm run catalog`).
 
-Current content: **196 added operations** (118 executed successfully with an API token, 78 only seen in the manager), **10 corrected official operations** and extra parameters.
+Current content: **196 added operations** (119 executed successfully with an API token, 77 only seen in the manager), **10 corrected official operations** and extra parameters.
 
 ## Markers
 
@@ -26,12 +26,14 @@ The **Orders** and **Invoicing & Payments** categories are disabled by default (
 4. **Several accounts**: `GET /1/accounts` lists the accessible accounts (owner, partner_admin, partner_limited); most routes take the target `account_id`, customer accounts included.
 5. **Ordering**: `POST /order/cart {account_id}` → `POST /order/cart/{uuid}/item/{product}` → `PUT …/item/{id}` (attributes) → `GET …/checkout` (terms to show) → **`POST …/checkout` creates the order whatever the body**. Payment is not possible with a token: the order stays `pending_payment` (follow it with `GET /2/invoicing/account/{id}/orders/{order_id}`).
 6. **Support tickets**: `GET /2/profile/support/tickets` lists the user's tickets without their messages. Everything else goes through the manager's helpdesk widget API, on `https://welcome.infomaniak.com` (the server routes `/api/web-components/…` paths there, with the same bearer token):
-   - read the tickets with their messages: `GET /api/web-components/1/chatbot/init?with=tickets` (`data.tickets[].messages`, there is no route for a single ticket);
+   - read the tickets with their messages: `GET /api/web-components/1/chatbot/init?with=tickets` (`data.tickets[].messages`, there is no route for a single ticket). `with` is required: without it the answer is 200 with no ticket;
    - reply: `PUT /api/web-components/1/chatbot/cerberus {mask, comment, files?}` (`mask` is the ticket reference);
    - close: `PUT /api/web-components/1/chatbot/cerberus {mask, status: "closed"}` (a ticket cannot be deleted or edited);
-   - open: `POST /api/web-components/1/support/contact` (multipart: `contact_type`, `service_slug`, `subject`, `description`, attachments as `file_1`… with `number_file`); `GET` on the same path lists the service slugs.
+   - open: `POST /api/web-components/1/support/contact` (multipart: `contact_type`, `service_slug`, `subject`, `description`, attachments as `file_1`… with `number_file`); `GET` on the same path with `with=*` lists the service slugs (200 with no data without `with`).
 
-   Both reads were executed with an API token. The write bodies were read in the manager's code and never sent: with a token, an empty body is answered `422 validation_failed` (401 without), so the token is accepted, but the two writes stay flagged `verified: false`. Replies, closures and new tickets need a confirmation, as they write to Infomaniak support in the user's name.
+   Both reads, the reply and the closure were executed with an API token (2027-01-01): the `PUT` answers `200 {"message": "Ticket updated successfully"}`, a reply puts a `waiting` ticket back to `open`, and a closed ticket leaves the list of open tickets. Opening a ticket was never sent: its body was read in the manager's code, and with a token an empty body is answered `422 validation_failed` (401 without), so the token is accepted but the operation stays flagged `verified: false`. Replies, closures and new tickets need a confirmation, as they write to Infomaniak support in the user's name.
+
+   Reading the tickets needs the `user_info` scope. A token created on an OAuth application of your own carries only the identity scopes (`openid`, `profile`, `email`, `phone`) and cannot use the API: create it on the default application (see the README).
 7. **Never exposed**: `DELETE /2/profile` and `DELETE /account/{id}` are left out of the spec.
 
 ## Maintenance
